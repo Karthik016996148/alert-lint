@@ -252,7 +252,7 @@ python -m pytest tests/ -v
 The tool is purely offline. It parses YAML and analyzes PromQL without connecting to a running Prometheus server. This was a deliberate choice:
 
 - **Why**: The primary use case is CI/CD pipelines and code review, where a live Prometheus may not be available. It also means zero configuration -- point it at files and go.
-- **Tradeoff**: We can't verify that metrics actually exist, that selectors match real series, or estimate alert firing frequency. Tools like Cloudflare's [pint](https://github.com/cloudflare/pint) fill that gap with live server access. alertlint complements rather than replaces live validation.
+- **Tradeoff**: I can't verify that metrics actually exist, that selectors match real series, or estimate alert firing frequency. Tools like Cloudflare's [pint](https://github.com/cloudflare/pint) fill that gap with live server access. alertlint complements rather than replaces live validation.
 
 ### PromQL parsing with regex fallback
 
@@ -268,7 +268,7 @@ flowchart LR
     style Regex fill:#fffbeb,stroke:#d97706
 ```
 
-For expression-level checks (unfiltered selectors, `absent()` detection), we use the `promql-parser` library (Rust-backed, from the Prometheus ecosystem) to get a proper AST. If the library isn't available (e.g., no binary wheel for the platform), we fall back to regex heuristics.
+For expression-level checks (unfiltered selectors, `absent()` detection), I use the `promql-parser` library (Rust-backed, from the Prometheus ecosystem) to get a proper AST. If the library isn't available (e.g., no binary wheel for the platform), I fall back to regex heuristics.
 
 - **Why**: AST parsing is correct by construction -- it handles nested expressions, function calls, and operator precedence properly. But the Rust binding has limited platform support.
 - **Tradeoff**: The regex fallback is best-effort and can produce false positives/negatives on complex expressions (e.g., subqueries, nested aggregations). In practice, the library installs fine on Linux, macOS, and Windows with Python 3.8+.
@@ -301,7 +301,7 @@ The `--format json` flag produces structured output that downstream tools can pa
 
 ### Check selection and scope
 
-We chose 10 checks across 6 categories rather than trying to be exhaustive. The selection was guided by which issues cause the most real-world pain during incidents:
+I chose 10 checks across 6 categories rather than trying to be exhaustive. The selection was guided by which issues cause the most real-world pain during incidents:
 
 1. **Missing `for` and short-for-critical** are the #1 source of alert noise. Every SRE guide and every post-incident review about alert fatigue points to these.
 2. **Missing metadata** (severity, runbook, summary) directly impacts mean-time-to-resolve. An alert without context forces the responder to context-switch into detective mode.
@@ -310,7 +310,7 @@ We chose 10 checks across 6 categories rather than trying to be exhaustive. The 
 5. **Duplicate names** are a mechanical check but catch real copy-paste errors.
 6. **Severity gap** is the most opinionated check. Not every critical alert needs a warning counterpart, but flagging the gap prompts a useful conversation.
 
-### What we intentionally left out
+### What I intentionally left out
 
 - **PromQL syntax validation**: `promtool check rules` already does this well. Duplicating it adds complexity without adding value.
 - **Alertmanager config analysis**: Routing, grouping, and inhibition rules live in a different file with a different schema. Analyzing them together would be valuable but doubles the scope.
