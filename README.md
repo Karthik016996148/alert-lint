@@ -1,4 +1,4 @@
-# alertlint
+# Alertlint
 
 A CLI tool that statically analyzes Prometheus alerting rule files and flags common quality issues and anti-patterns. It reads one or more YAML rule files and produces a human-readable report with problems and suggestions.
 
