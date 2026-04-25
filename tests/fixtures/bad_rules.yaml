@@ -1,0 +1,49 @@
+groups:
+  - name: problematic-alerts
+    rules:
+      # No 'for', no severity, no annotations at all
+      - alert: high_memory
+        expr: node_memory_usage_percent > 90
+
+      # Critical with very short 'for', no runbook
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="api"}[5m])) > 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "p99 latency is high"
+
+      # Uses absent() with no 'for'
+      - alert: MetricMissing
+        expr: absent(up{job="payments"})
+        labels:
+          severity: warning
+        annotations:
+          summary: "Payments service metric is missing"
+
+      # Unfiltered selector, no severity
+      - alert: HighCPU
+        expr: node_cpu_seconds_total > 0.8
+        for: 5m
+        annotations:
+          summary: "CPU is high"
+
+      # Duplicate alert name
+      - alert: HighCPU
+        expr: node_cpu_seconds_total > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU is very high"
+
+      # Critical with no warning counterpart (severity-gap)
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.05
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk almost full on {{ $labels.instance }}"
+          runbook_url: "https://wiki.example.com/runbooks/disk-full"
